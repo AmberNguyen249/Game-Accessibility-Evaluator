@@ -1,0 +1,401 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Game Accessibility Evaluator</title>
+
+    <link rel="stylesheet"
+          href="/static/style.css">
+</head>
+
+<body>
+
+<header class="hero">
+    <nav>
+        <span class="logo">GameAccess</span>
+        <span>CIS4930 | Multimedia Expert Systems</span>
+    </nav>
+
+    <div class="hero-content">
+        <p class="eyebrow">MULTIMEDIA EXPERT SYSTEM</p>
+
+        <h1>Game Accessibility Evaluator</h1>
+
+        <p>
+            Evaluate video game accessibility using multimedia
+            analysis and expert-defined accessibility rules.
+        </p>
+
+        <a href="#evaluation-form" class="hero-button">
+            Start Evaluation
+        </a>
+    </div>
+</header>
+
+<main class="container">
+
+    <form id="evaluation-form">
+
+        <!-- GAME INFORMATION -->
+
+        <section class="panel">
+
+            <span class="step">STEP 01</span>
+            <h2>Game Information</h2>
+
+            <p class="description">
+                Enter information about the game being evaluated.
+            </p>
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="game-name">Game Name *</label>
+
+                    <input type="text"
+                           id="game-name"
+                           name="game_name"
+                           placeholder="Enter game name"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label for="platform">Platform</label>
+
+                    <select id="platform" name="platform">
+                        <option value="Unknown">Select platform</option>
+                        <option value="PC">PC</option>
+                        <option value="PlayStation">PlayStation</option>
+                        <option value="Xbox">Xbox</option>
+                        <option value="Nintendo Switch">Nintendo Switch</option>
+                        <option value="Mobile">Mobile</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <label for="game-description">Game Description</label>
+
+            <textarea id="game-description"
+                      name="game_description"
+                      rows="3"
+                      placeholder="Describe the gameplay or accessibility concerns."></textarea>
+
+        </section>
+
+        <!-- MULTIMEDIA UPLOADS -->
+
+        <section class="panel">
+
+            <span class="step">STEP 02</span>
+            <h2>Multimedia Uploads</h2>
+
+            <p class="description">
+                Upload gameplay media for accessibility analysis.
+                All media uploads are optional.
+            </p>
+
+            <div class="upload-grid">
+
+                <div class="upload-card">
+
+                    <div class="media-icon" aria-hidden="true">📷</div>
+
+                    <h3>Screenshot</h3>
+
+                    <p>
+                        Evaluate UI visibility, text contrast
+                        and interface elements.
+                    </p>
+
+                    <label for="image-file">Choose screenshot</label>
+
+                    <input type="file"
+                           id="image-file"
+                           name="image"
+                           accept=".png,.jpg,.jpeg,.webp">
+
+                    <p id="image-status" class="file-status">
+                        No file selected
+                    </p>
+
+                    <img id="image-preview"
+                         alt="Uploaded screenshot preview"
+                         hidden>
+
+                </div>
+
+                <div class="upload-card">
+
+                    <div class="media-icon" aria-hidden="true">🎬</div>
+
+                    <h3>Gameplay Video</h3>
+
+                    <p>
+                        Examine gameplay frames and potential
+                        visual accessibility barriers.
+                    </p>
+
+                    <label for="video-file">Choose video</label>
+
+                    <input type="file"
+                           id="video-file"
+                           name="video"
+                           accept=".mp4,.avi,.mov,.webm">
+
+                    <p id="video-status" class="file-status">
+                        No file selected
+                    </p>
+
+                    <video id="video-preview"
+                           controls
+                           preload="metadata"
+                           hidden>
+                    </video>
+
+                </div>
+
+                <div class="upload-card">
+
+                    <div class="media-icon" aria-hidden="true">🎵</div>
+
+                    <h3>Audio Recording</h3>
+
+                    <p>
+                        Examine sound characteristics
+                        and audio accessibility concerns.
+                    </p>
+
+                    <label for="audio-file">Choose WAV audio</label>
+
+                    <input type="file"
+                           id="audio-file"
+                           name="audio"
+                           accept=".wav">
+
+                    <p id="audio-status" class="file-status">
+                        No file selected
+                    </p>
+
+                    <audio id="audio-preview"
+                           controls
+                           preload="metadata"
+                           hidden>
+                    </audio>
+
+                </div>
+
+                <div class="upload-card">
+
+                    <div class="media-icon" aria-hidden="true">📝</div>
+
+                    <h3>Text and Captions</h3>
+
+                    <p>
+                        Upload transcripts, subtitles,
+                        or gameplay instructions.
+                    </p>
+
+                    <label for="text-file">Choose text file</label>
+
+                    <input type="file"
+                           id="text-file"
+                           name="text_file"
+                           accept=".txt,.srt,.vtt">
+
+                    <p id="text-status" class="file-status">
+                        No file selected
+                    </p>
+
+                    <pre id="text-preview" hidden></pre>
+
+                </div>
+
+            </div>
+
+            <div class="notice">
+                Multimedia measurements provide supporting
+                evidence. Some accessibility conditions require
+                human observation and expert review.
+            </div>
+
+        </section>
+
+        <!-- QUESTIONNAIRE -->
+
+        <section class="panel">
+
+            <span class="step">STEP 03</span>
+
+            <h2>Accessibility Questionnaire</h2>
+
+            <p class="description">
+                Answer the following questions based on your
+                observations. Select Unknown when there is
+                insufficient information.
+            </p>
+
+            <div class="question-progress">
+
+                <span id="question-count">
+                    0 of 10 questions answered
+                </span>
+
+                <progress id="question-progress"
+                          value="0"
+                          max="10">
+                </progress>
+
+            </div>
+
+            <div id="questions"></div>
+
+        </section>
+
+        <!-- ADDITIONAL INFORMATION -->
+
+        <section class="panel">
+
+            <span class="step">STEP 04</span>
+
+            <h2>Additional Expert Observations</h2>
+
+            <label for="instructions">
+                Gameplay Instructions or Dialogue
+            </label>
+
+            <textarea id="instructions"
+                      name="instructions"
+                      rows="4"
+                      placeholder="Enter gameplay instructions, dialogue, or captions."></textarea>
+
+            <label for="expert-notes">Expert Notes</label>
+
+            <textarea id="expert-notes"
+                      name="expert_notes"
+                      rows="4"
+                      placeholder="Describe additional accessibility concerns."></textarea>
+
+        </section>
+
+        <!-- SUBMIT BUTTON -->
+
+        <div class="action-row">
+
+            <button type="reset" class="secondary-button">
+                Clear Form
+            </button>
+
+            <button type="submit" id="evaluate-button">
+                Evaluate Accessibility
+            </button>
+
+        </div>
+
+        <p id="error-message" role="alert"></p>
+
+        <p id="loading-message"
+           role="status"
+           hidden>
+            Processing evaluation. Please wait...
+        </p>
+
+    </form>
+
+    <!-- RESULTS DASHBOARD -->
+
+    <section class="panel" id="results" hidden>
+
+        <span class="step">EVALUATION COMPLETE</span>
+
+        <h2>Accessibility Evaluation Results</h2>
+
+        <h3 id="result-game"></h3>
+
+        <div class="stats-grid">
+
+            <div class="stat">
+                <span>Rules Assessed</span>
+                <strong id="rules-assessed">0/10</strong>
+            </div>
+
+            <div class="stat">
+                <span>Issues Identified</span>
+                <strong id="total-issues">0</strong>
+            </div>
+
+            <div class="stat high-stat">
+                <span>High Priority</span>
+                <strong id="high-priority">0</strong>
+            </div>
+
+            <div class="stat">
+                <span>Processing Time</span>
+                <strong id="execution-time">0s</strong>
+            </div>
+
+        </div>
+
+        <h3>Accessibility Categories</h3>
+
+        <div id="category-summary"></div>
+
+        <h3>Multimedia Evidence</h3>
+
+        <div id="media-evidence"></div>
+
+        <p id="unknown-rules" class="description"></p>
+
+        <h3>Findings and Recommendations</h3>
+
+        <div id="findings"></div>
+
+        <div class="notice">
+            This evaluation identifies potential accessibility
+            barriers. It does not certify that a game is fully
+            accessible or safe.
+        </div>
+
+        <div class="action-row">
+
+            <button type="button"
+                    id="download-button">
+                Download Evaluation Report
+            </button>
+
+            <button type="button"
+                    id="print-button"
+                    class="secondary-button">
+                Print / Save as PDF
+            </button>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+
+    <h3>Game Accessibility Evaluator</h3>
+
+    <p>CIS4930 — Multimedia Expert Systems</p>
+
+    <p>Milestone #3: Implementation and Testing</p>
+
+    <p>
+        Amber Nguyen | Isaac Zeng | Caleb Schutz |
+        Anthony Johnson | Connor Patchen
+    </p>
+
+</footer>
+
+<script src="/static/script.js"></script>
+
+</body>
+</html>
