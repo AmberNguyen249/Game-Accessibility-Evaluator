@@ -1,0 +1,32 @@
+{
+  "images": [
+    {
+      "path": "sample_game_ui.png",
+      "text_regions": [
+        {
+          "id": "health_indicator",
+          "bbox": [58, 71, 306, 51],
+          "text_point": [158, 94],
+          "background_point": [40, 150],
+          "essential": true
+        },
+        {
+          "id": "quest_objective",
+          "bbox": [58, 155, 361, 51],
+          "text_point": [215, 182],
+          "background_point": [40, 150],
+          "essential": true
+        }
+      ]
+    }
+  ],
+  "videos": [],
+  "video_analysis": {
+    "every_seconds": 2.0,
+    "max_frames": 12,
+    "max_seconds": 30.0,
+    "luminance_delta": 0.30,
+    "min_changed_fraction": 0.25,
+    "transitions_per_second": 4
+  }
+}
