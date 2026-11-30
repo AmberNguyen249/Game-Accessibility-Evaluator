@@ -244,77 +244,113 @@ class VisualAnalyzer:
         min_changed_fraction: float = 0.25,
         transitions_per_second: int = 4,
         max_seconds: float = 30.0,
+        grid_size: int = 4,
+        local_changed_fraction: float = 0.35,
     ) -> dict[str, Any]:
-        """Flag frequent large brightness changes for *human review* (Rule 4).
+        """Screen for repeated brightness reversals, globally and within tiles.
 
-        This is a deliberately simple heuristic, NOT a safety or WCAG flash test.
-        Fast cuts and camera motion can be flagged; localized high-risk flashes can
-        be missed. It should not be used to certify a game as safe.
+        Thresholds are configurable heuristics, not formal flash safety criteria.
+        A transition is not a complete flash cycle. Timestamps assume constant FPS.
         """
-        if not (0 < luminance_delta <= 1):
-            raise ValueError("luminance_delta must be in (0, 1]")
-        if not (0 < min_changed_fraction <= 1):
-            raise ValueError("min_changed_fraction must be in (0, 1]")
-        if transitions_per_second < 1 or max_seconds <= 0:
-            raise ValueError("transitions_per_second and max_seconds must be positive")
+        if not (0 < luminance_delta <= 1 and 0 < min_changed_fraction <= 1
+                and 0 < local_changed_fraction <= 1):
+            raise ValueError("Brightness and changed-fraction thresholds must be in (0, 1]")
+        if not (1 <= grid_size <= 8 and transitions_per_second >= 2
+                and np.isfinite(max_seconds) and max_seconds > 0):
+            raise ValueError("Invalid grid size, transition threshold or duration")
         video_path = Path(video_path)
         cap = cv2.VideoCapture(str(video_path))
         if not cap.isOpened():
+            cap.release()
             raise ValueError(f"Could not open video: {video_path}")
         try:
             fps = float(cap.get(cv2.CAP_PROP_FPS))
             if not np.isfinite(fps) or fps <= 0:
                 raise ValueError("Video FPS metadata is unavailable")
+            width, height = 160, 96
+            # Include the full frame and individual normalized screen tiles.
+            regions = [(0, 0, width, height, min_changed_fraction)]
+            for row in range(grid_size):
+                for col in range(grid_size):
+                    regions.append((col * width // grid_size, row * height // grid_size,
+                                    (col + 1) * width // grid_size,
+                                    (row + 1) * height // grid_size, local_changed_fraction))
+            queues = [deque() for _ in regions]
+            directions = [0] * len(regions)
+            last_times = [-float("inf")] * len(regions)
+            maxima = [0] * len(regions)
             prev_luma = None
             frame_idx = 0
-            events: deque[float] = deque()
             max_count = 0
             peak_at = None
-            event_times: list[float] = []
-            total_frames = 0
+            peak_region = 0
+            event_times = []
             ended_naturally = False
-            while True:
-                if frame_idx / fps >= max_seconds:
-                    break
+            while frame_idx / fps < max_seconds:
                 ok, frame = cap.read()
                 if not ok:
                     ended_naturally = True
                     break
-                # Grayscale is a rough luminance proxy; resize for speed.
-                luma = cv2.cvtColor(cv2.resize(frame, (160, 90)), cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
+                luma = cv2.cvtColor(cv2.resize(frame, (width, height), interpolation=cv2.INTER_AREA),
+                                    cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
                 timestamp = frame_idx / fps
+                any_event = False
                 if prev_luma is not None:
-                    changed_fraction = float(np.mean(np.abs(luma - prev_luma) >= luminance_delta))
-                    if changed_fraction >= min_changed_fraction:
-                        events.append(timestamp)
-                        if len(event_times) < 40:
-                            event_times.append(round(timestamp, 3))
-                # Rolling one-second window of transitions.
-                while events and timestamp - events[0] >= 1.0:
-                    events.popleft()
-                if len(events) > max_count:
-                    max_count, peak_at = len(events), timestamp
+                    delta = luma - prev_luma
+                    brighter = delta >= luminance_delta
+                    darker = delta <= -luminance_delta
+                    for i, (x0, y0, x1, y1, fraction) in enumerate(regions):
+                        events = queues[i]
+                        while events and timestamp - events[0] >= 1.0:
+                            events.popleft()
+                        up = float(brighter[y0:y1, x0:x1].mean())
+                        down = float(darker[y0:y1, x0:x1].mean())
+                        # A direction needs substantial area and must dominate the opposite change.
+                        direction = 1 if up >= fraction and up > down else (
+                            -1 if down >= fraction and down > up else 0)
+                        if direction and (direction != directions[i] or timestamp - last_times[i] >= 1.0):
+                            events.append(timestamp)
+                            directions[i] = direction
+                            last_times[i] = timestamp
+                            any_event = True
+                        maxima[i] = max(maxima[i], len(events))
+                        if len(events) > max_count:
+                            max_count, peak_at, peak_region = len(events), timestamp, i
+                if any_event and len(event_times) < 40:
+                    event_times.append(round(timestamp, 3))
                 prev_luma = luma
                 frame_idx += 1
-                total_frames += 1
+            if frame_idx == 0:
+                raise ValueError(f"No readable video frames: {video_path}")
             flagged = max_count >= transitions_per_second
+            x0, y0, x1, y1, _ = regions[peak_region]
             return {
                 "video": str(video_path),
                 "feature": "rapid_brightness_transitions",
                 "rule_id": 4,
                 "rule_triggered": flagged,
-                "review_required": flagged,
+                "review_required": flagged or fps < 12 or frame_idx < 2,
                 "max_transitions_in_one_second": max_count,
+                "global_max_transitions_in_one_second": maxima[0],
+                "local_max_transitions_in_one_second": max(maxima[1:]),
                 "peak_time_seconds": round(peak_at, 3) if peak_at is not None else None,
+                "peak_region": {"type": "full_frame" if peak_region == 0 else "tile",
+                                "normalized_bbox": [x0 / width, y0 / height,
+                                                    (x1-x0) / width, (y1-y0) / height]}
+                               if peak_at is not None else None,
                 "sample_transition_times_seconds": event_times,
-                "seconds_analyzed": round(total_frames / fps, 3),
+                "seconds_analyzed": round(frame_idx / fps, 3),
+                "fps": fps,
                 "truncated": not ended_naturally,
+                "warnings": ["Low frame rate; fast effects may be missed."] if fps < 12 else [],
                 "thresholds": {
                     "luminance_delta": luminance_delta,
                     "min_changed_fraction": min_changed_fraction,
                     "transitions_per_second": transitions_per_second,
+                    "grid_size": grid_size,
+                    "local_changed_fraction": local_changed_fraction,
                 },
-                "limitation": "Screen-wide brightness-change heuristic only; not a formal photosensitivity safety assessment.",
+                "limitation": "Global and tiled brightness heuristic; not a formal photosensitivity safety assessment. Motion and cuts may trigger; small, red, or gradual flashes may be missed. No finding does not establish safety.",
             }
         finally:
             cap.release()

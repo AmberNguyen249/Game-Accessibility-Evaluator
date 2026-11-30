@@ -4,3 +4,11 @@ __pycache__/
 *.pyc
 .pytest_cache/
 results/
+
+examples/gameplay_config.json
+examples/gameplay/
+results/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
