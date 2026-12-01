@@ -1,0 +1,128 @@
+{
+  "version": "1.0",
+  "description": "Expert-defined accessibility rules for the Game Accessibility Evaluator (Milestone 2, rules R1-R10) plus combination rules that chain on earlier conclusions.",
+  "note": "Combination rules C1-C4 were added in Milestone 3. When certain base rules are triggered together, they raise the severity of those findings so the overall assessment reflects compound accessibility barriers.",
+  "severity_levels": ["Low", "Medium", "High"],
+  "rules": [
+    {
+      "id": "R1",
+      "issue": "Insufficient text contrast",
+      "category": "Visual",
+      "condition": {"all": [{"fact": "low_contrast", "is": true}]},
+      "severity": "Medium",
+      "recommendation": "Increase the contrast between essential UI text and its background to at least 4.5:1 (for example, add a solid or semi-opaque backing plate behind text).",
+      "reference": "WCAG 2.2 SC 1.4.3 Contrast (Minimum)"
+    },
+    {
+      "id": "R2",
+      "issue": "Difficult-to-read interface text",
+      "category": "Visual",
+      "condition": {"all": [{"fact": "unreadable_text", "is": true}]},
+      "severity": "Medium",
+      "recommendation": "Use larger default text for essential UI and provide an adjustable text-scaling option.",
+      "reference": "Game Accessibility Guidelines: Use an easily readable default font size"
+    },
+    {
+      "id": "R3",
+      "issue": "Missing captions or subtitles",
+      "category": "Audio",
+      "condition": {"all": [{"fact": "missing_subtitles", "is": true}]},
+      "severity": "High",
+      "recommendation": "Add synchronized subtitles for all spoken dialogue, with options for size and background.",
+      "reference": "Game Accessibility Guidelines: Provide subtitles for all important speech"
+    },
+    {
+      "id": "R4",
+      "issue": "Potentially excessive flashing effects",
+      "category": "Visual",
+      "condition": {"all": [{"fact": "excessive_flashing", "is": true}]},
+      "severity": "High",
+      "recommendation": "Flag the sequence for expert review and reduce or remove the flashing, or provide an option to disable flashing effects.",
+      "reference": "WCAG 2.2 SC 2.3.1 Three Flashes or Below Threshold"
+    },
+    {
+      "id": "R5",
+      "issue": "Non-customizable controls",
+      "category": "Controls",
+      "condition": {"all": [{"fact": "fixed_controls", "is": true}]},
+      "severity": "Medium",
+      "recommendation": "Implement customizable key bindings and controller remapping for essential actions.",
+      "reference": "Game Accessibility Guidelines: Allow controls to be remapped"
+    },
+    {
+      "id": "R6",
+      "issue": "Required rapid button presses",
+      "category": "Controls",
+      "condition": {"all": [{"fact": "rapid_button_presses", "is": true}]},
+      "severity": "Medium",
+      "recommendation": "Offer alternatives to repeated rapid presses, such as hold-to-activate or toggle options, or adjustable input settings.",
+      "reference": "Game Accessibility Guidelines: Avoid repeated inputs (button-mashing)"
+    },
+    {
+      "id": "R7",
+      "issue": "Non-adjustable time limits",
+      "category": "Gameplay",
+      "condition": {"all": [{"fact": "fixed_time_limits", "is": true}]},
+      "severity": "Medium",
+      "recommendation": "Allow players to extend, adjust, or disable time limits on timed gameplay tasks.",
+      "reference": "Game Accessibility Guidelines: Include an option to adjust the game speed"
+    },
+    {
+      "id": "R8",
+      "issue": "Missing or unclear interface labels",
+      "category": "Visual",
+      "condition": {"all": [{"fact": "unclear_labels", "is": true}]},
+      "severity": "Low",
+      "recommendation": "Add descriptive labels, tooltips, or consistent recognizable icons to important interface elements.",
+      "reference": "Game Accessibility Guidelines: Use simple clear language / consistent icons"
+    },
+    {
+      "id": "R9",
+      "issue": "Background audio interferes with important sounds",
+      "category": "Audio",
+      "condition": {"all": [{"fact": "audio_interference", "is": true}]},
+      "severity": "Medium",
+      "recommendation": "Provide separate volume controls for music, effects, and dialogue, and mix important cues above background audio.",
+      "reference": "Game Accessibility Guidelines: Provide separate volume controls"
+    },
+    {
+      "id": "R10",
+      "issue": "Instructions disappear too quickly",
+      "category": "Text",
+      "condition": {"all": [{"fact": "short_instruction_duration", "is": true}]},
+      "severity": "Medium",
+      "recommendation": "Let players adjust how long instructions stay on screen, or add a way to review past instructions.",
+      "reference": "Game Accessibility Guidelines: Allow players to progress through text at their own pace"
+    }
+  ],
+  "combination_rules": [
+    {
+      "id": "C1",
+      "name": "Combined text legibility barrier",
+      "condition": {"all": [{"fact": "finding:R1", "is": true}, {"fact": "finding:R2", "is": true}]},
+      "escalate": {"rules": ["R1", "R2"], "severity": "High"},
+      "explanation": "Text that is both low-contrast and small is much harder to read than either problem alone."
+    },
+    {
+      "id": "C2",
+      "name": "Dialogue inaccessible to deaf and hard-of-hearing players",
+      "condition": {"all": [{"fact": "finding:R3", "is": true}, {"fact": "finding:R9", "is": true}]},
+      "escalate": {"rules": ["R3", "R9"], "severity": "High"},
+      "explanation": "Without subtitles, players depend on hearing dialogue, and background audio is also masking it."
+    },
+    {
+      "id": "C3",
+      "name": "Motor accessibility barrier",
+      "condition": {"all": [{"fact": "finding:R5", "is": true}, {"fact": "finding:R6", "is": true}]},
+      "escalate": {"rules": ["R5", "R6"], "severity": "High"},
+      "explanation": "Rapid presses are required and the player cannot remap them to a more comfortable input."
+    },
+    {
+      "id": "C4",
+      "name": "Time pressure on text comprehension",
+      "condition": {"all": [{"fact": "finding:R7", "is": true}, {"fact": "finding:R10", "is": true}]},
+      "escalate": {"rules": ["R7", "R10"], "severity": "High"},
+      "explanation": "Players face fixed time limits while instructions also disappear before they can be read."
+    }
+  ]
+}
