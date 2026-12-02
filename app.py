@@ -8,6 +8,7 @@ from werkzeug.utils import secure_filename
 
 from expert_system import InferenceEngine, QUESTIONNAIRE_FACTS
 from visual_accessibility.integration import analyze_media
+from audio_controls.integration import analyze_audio_controls, parse_configuration
 
 app = Flask(__name__)
 
@@ -75,15 +76,16 @@ def evaluate():
         validated_uploads[field] = upload
 
     answers = {field: request.form.get(field, "unknown") for field in QUESTIONNAIRE_FACTS}
-    pending_warnings = [
-        f"Automatic analysis is unavailable for the uploaded {label} file."
-        for field, label in (("audio", "audio"), ("text_file", "text"))
-        if field in validated_uploads
-    ]
-    module_outputs = [{"warnings": pending_warnings}] if pending_warnings else []
+    try:
+        configuration = parse_configuration(request.form.get("accessibility_config", ""))
+        # Validate contextual inputs before spending time decoding uploads.
+        analyze_audio_controls(configuration=configuration)
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
+    module_outputs = []
     with TemporaryDirectory(prefix="game-accessibility-") as directory:
         workspace = Path(directory).resolve()
-        media_paths = {"image": [], "video": []}
+        media_paths = {"image": [], "video": [], "audio": [], "text_file": []}
         for field, paths in media_paths.items():
             if field not in validated_uploads:
                 continue
@@ -106,9 +108,18 @@ def evaluate():
             ]
             module_outputs.append(visual)
 
+        audio_controls = analyze_audio_controls(
+            audio_paths=media_paths["audio"], video_paths=media_paths["video"],
+            text_paths=media_paths["text_file"], configuration=configuration,
+        )
+        module_outputs.extend(audio_controls)
+
         # The engine exposes evidence summaries and selected measurements.
         # Raw visual results contain private paths and stay within this request.
         result = InferenceEngine().evaluate(answers, module_outputs)
+        # Informational audio/text measurements are not accessibility rule facts.
+        for output in audio_controls:
+            result["media_evidence"].extend(output["media_evidence"])
 
     return jsonify(game_name=game_name, **result)
 

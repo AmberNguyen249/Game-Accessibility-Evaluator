@@ -99,7 +99,7 @@ This mode allows users to test the interface, multimedia previews, and questionn
 
 ### Flask Application
 
-To serve the interface and evaluate questionnaire answers, screenshots, and gameplay videos, run:
+To serve the interface and evaluate questionnaire answers, screenshots, gameplay videos, WAV audio, caption files, and control configurations, run:
 
     python app.py
 
@@ -108,14 +108,17 @@ Open the following URL:
 http://127.0.0.1:5000
 
 Install Tesseract OCR separately for screenshot text analysis. On Windows, set
-`TESSERACT_CMD` to the executable path if it is unavailable on `PATH`. Audio and
-text uploads currently produce an analysis warning. Questionnaire answers can
-still assess rules such as missing captions and control remapping.
+`TESSERACT_CMD` to the executable path if it is unavailable on `PATH`. WAV and
+text uploads now produce audio/caption measurements. Install FFmpeg separately
+for optional audio extraction from gameplay videos. Use the existing questionnaire
+or the optional JSON configuration for contextual audio and control checks.
+See [Audio and Controls implementation](audio_controls/README.md) for the demo,
+configuration format, tests, and limitations.
 
 ## How to Use
 
 1. Enter the game name and select its platform.
-2. Upload relevant screenshots, gameplay videos, audio recordings, or text files.
+2. Upload relevant screenshots, gameplay videos, audio recordings, or text files. Optionally enter the audio and control JSON configuration at the bottom of Step 2.
 3. Complete the accessibility questionnaire.
 4. Provide additional observations if necessary.
 5. Select Evaluate Accessibility.
