@@ -97,15 +97,20 @@ http://localhost:8000/templates/index.html
 
 This mode allows users to test the interface, multimedia previews, and questionnaire without the Flask backend.
 
-### Full Application
+### Flask Application
 
-Once backend integration is complete, run:
+To serve the interface and evaluate questionnaire answers, screenshots, and gameplay videos, run:
 
     python app.py
 
 Open the following URL:
 
 http://127.0.0.1:5000
+
+Install Tesseract OCR separately for screenshot text analysis. On Windows, set
+`TESSERACT_CMD` to the executable path if it is unavailable on `PATH`. Audio and
+text uploads currently produce an analysis warning. Questionnaire answers can
+still assess rules such as missing captions and control remapping.
 
 ## How to Use
 
