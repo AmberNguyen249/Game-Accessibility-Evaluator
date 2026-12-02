@@ -138,9 +138,17 @@ configuration format, tests, and limitations.
 
 The project uses functional testing, unit testing, and integration testing to evaluate system reliability and accessibility rule accuracy.
 
-Once automated tests are implemented, run:
+After installing `requirements.txt`, install pytest and run the suite:
 
+    python -m pip install pytest
     python -m pytest -v
+
+The Flask tests cover questionnaire-only submissions, screenshot and video
+analysis, audio and controls, rejected uploads, and partial analysis failures.
+To repeat the browser check, submit an evaluation with two findings, confirm one
+and dismiss the other, and add a review note. Download the text report and check
+that it includes both decisions and the note. Use Print to verify that the
+results appear in the print preview and can be saved as a PDF.
 
 ## Project Status
 
@@ -153,8 +161,8 @@ Currently in development for Milestone #3: Implementation and Testing.
 - [x] Initial frontend implementation
 - [ ] Multimedia processing verification
 - [ ] Knowledge base and inference engine verification
-- [ ] Backend integration
-- [ ] System testing
+- [x] Backend integration
+- [x] System testing
 - [ ] Final report
 - [ ] Demonstration video
 
