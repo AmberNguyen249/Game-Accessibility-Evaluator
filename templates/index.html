@@ -224,6 +224,23 @@
                 human observation and expert review.
             </div>
 
+            <details>
+                <summary>Optional audio and control configuration (JSON)</summary>
+                <p class="description">
+                    Supply observed dialogue, caption and audio mixing settings, or a list
+                    of essential actions. Use true, false or null (unknown). Leave blank
+                    to use the questionnaire only. Set actions_complete to true only when
+                    all essential actions have been reviewed.
+                </p>
+                <label for="accessibility-config">Accessibility configuration</label>
+                <textarea id="accessibility-config" name="accessibility_config" rows="10"
+                          maxlength="32000" spellcheck="false"
+                          placeholder='{ "audio": { "dialogue_present": true, "subtitles_available": false, "background_interferes": null }, "controls": { "actions_complete": false, "actions": [{ "name": "Interact", "essential": true, "remappable": false, "rapid_presses": true, "alternative_input": false }] } }'></textarea>
+                <p class="description">Subtitle availability means all spoken dialogue has subtitles.
+                    Alternative input means an available way to perform the action without rapid presses.
+                    Contradictory questionnaire and configuration answers are flagged for review.</p>
+            </details>
+
         </section>
 
         <!-- QUESTIONNAIRE -->

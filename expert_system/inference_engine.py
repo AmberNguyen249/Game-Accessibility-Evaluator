@@ -40,6 +40,9 @@ _MEASUREMENT_KEYS = (
     "screening_height_pixels", "ocr_confidence", "readable_at_intended_size",
     "has_clear_label", "max_transitions_in_one_second", "peak_time_seconds",
     "seconds_analyzed", "assessment",
+    "dialogue_present", "subtitles_available", "background_interferes",
+    "remappable", "rapid_presses", "alternative_input",
+    "timed_tasks_present", "timing_adjustable",
 )
 
 
@@ -150,6 +153,11 @@ def _summarize_observations(rule_number: int, observations: list[dict[str, Any]]
         return f"{len(flagged)} of {total} reviewed regions marked not readable at intended size"
     if "interface_has_clear_label" in features:
         return f"{len(flagged)} of {total} reviewed interface elements lack a clear label"
+    contextual = {"subtitle_availability", "audio_interference", "control_remapping",
+                  "rapid_input_requirement", "timing_adjustment"}
+    if features & contextual:
+        locations = "; ".join(_describe_source(o.get("source")) for o in (flagged or observations)[:MAX_EVIDENCE_ITEMS])
+        return f"{len(flagged)} of {total} contextual observations flagged for R{rule_number}: {locations}"
     return f"{len(flagged)} of {total} observations flagged for rule R{rule_number}"
 
 

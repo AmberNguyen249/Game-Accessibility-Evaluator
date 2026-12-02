@@ -1,0 +1,18 @@
+{
+  "audio": {
+    "dialogue_present": true,
+    "subtitles_available": false,
+    "background_interferes": true
+  },
+  "controls": {
+    "actions_complete": true,
+    "actions": [
+      {"name": "Interact", "essential": true, "remappable": false,
+       "rapid_presses": true, "alternative_input": false, "simultaneous_buttons": false},
+      {"name": "Move", "essential": true, "remappable": true,
+       "rapid_presses": false, "alternative_input": true, "simultaneous_buttons": false}
+    ],
+    "timed_tasks_present": true,
+    "timing_adjustable": false
+  }
+}
